@@ -5,11 +5,11 @@ import { usePortal } from './SuperadminPortal.jsx';
 
 const ROLES = [
   { value: 'staff', label: 'Staff', hint: 'Can create delivery notes, material entries, labour and vouchers.' },
-  { value: 'manager', label: 'Manager', hint: 'Everything staff can do, plus fuller access to reports.' },
+  { value: 'manager', label: 'Manager', hint: 'Uses the Manager portal. Signs in with a code sent by email.' },
   { value: 'admin', label: 'Admin', hint: 'Full access to the normal app, but not to this portal.' },
 ];
 
-const blank = { name: '', email: '', password: '', role: 'staff', isSuperAdmin: false };
+const blank = { name: '', email: '', password: '', role: 'staff', isSuperAdmin: false, codeEmail: '' };
 
 /**
  * Create accounts, change roles, and grant or revoke superadmin.
@@ -77,9 +77,24 @@ export default function UsersRoles() {
     }
   };
 
+  const toggleActive = (u) => {
+    const suspend = u.active !== false;
+    if (suspend && !window.confirm(`Suspend ${u.name}? They are signed out at once and cannot sign in until you reactivate them.`)) return;
+    updateUser(u.id, { active: !suspend }, `${suspend ? 'Suspended' : 'Reactivated'} ${u.name}`);
+  };
+
+  const changeCodeEmail = (u) => {
+    const note = u.isSuperAdmin
+      ? 'This portal will then ask you for an emailed code after the password. Check the address carefully.'
+      : 'Login codes are sent here instead of the login email.';
+    const next = window.prompt(`Email that receives login codes for ${u.name}. ${note} Leave empty to remove it.`, u.codeEmail || '');
+    if (next === null) return;
+    updateUser(u.id, { codeEmail: next.trim() }, `Saved the code email for ${u.name}`);
+  };
+
   const submitReset = async (u) => {
-    if (newPassword.length < 6) {
-      setError('Password must be at least 6 characters');
+    if (newPassword.length < 8) {
+      setError('Password must be at least 8 characters');
       return;
     }
     await updateUser(u.id, { password: newPassword }, `Password reset for ${u.name}`);
@@ -107,7 +122,7 @@ export default function UsersRoles() {
                 <th>Email</th>
                 <th>Role</th>
                 <th>Portal access</th>
-                <th>Created</th>
+                <th>Last sign-in</th>
                 <th />
               </tr>
             </thead>
@@ -116,9 +131,13 @@ export default function UsersRoles() {
                 <tr key={u.id}>
                   <td>
                     {u.name}
+                    {u.active === false && <span className="sa-badge sa-badge-hidden"> Suspended</span>}
                     {u.id === currentUser?.id && <span className="sa-stat-sub"> (you)</span>}
                   </td>
-                  <td>{u.email}</td>
+                  <td>
+                    {u.email}
+                    <div className="sa-stat-sub">{u.codeEmail ? `Codes go to ${u.codeEmail}` : 'No code email set'}</div>
+                  </td>
                   <td>
                     <select
                       value={u.role}
@@ -148,7 +167,7 @@ export default function UsersRoles() {
                       {u.isSuperAdmin ? <span className="sa-badge sa-badge-super">Superadmin</span> : 'No'}
                     </label>
                   </td>
-                  <td>{new Date(u.createdAt).toLocaleDateString('en-IN')}</td>
+                  <td>{u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString('en-IN') : 'Not yet'}</td>
                   <td>
                     {resetting === u.id ? (
                       <div className="sa-btn-row">
@@ -178,6 +197,21 @@ export default function UsersRoles() {
                         <button type="button" className="sa-btn sa-btn-sm" onClick={() => setResetting(u.id)}>
                           Reset password
                         </button>
+                        <button type="button" className="sa-btn sa-btn-sm" onClick={() => changeCodeEmail(u)}>
+                          Code email
+                        </button>
+                        <button
+                          type="button"
+                          className="sa-btn sa-btn-sm"
+                          onClick={() => updateUser(u.id, { signOut: true }, `${u.name} is signed out on every device`)}
+                        >
+                          Sign out everywhere
+                        </button>
+                        {u.id !== currentUser?.id && (
+                          <button type="button" className="sa-btn sa-btn-sm" onClick={() => toggleActive(u)}>
+                            {u.active === false ? 'Reactivate' : 'Suspend'}
+                          </button>
+                        )}
                         {u.id !== currentUser?.id && (
                           <button type="button" className="sa-btn sa-btn-sm sa-btn-danger" onClick={() => removeUser(u)}>
                             Delete
@@ -225,9 +259,13 @@ export default function UsersRoles() {
                 type="password"
                 value={draft.password}
                 onChange={(e) => setDraft({ ...draft, password: e.target.value })}
-                minLength={6}
+                minLength={8}
                 required
               />
+            </div>
+            <div className="sa-field">
+              <label htmlFor="u-code">Code email (optional)</label>
+              <input id="u-code" type="email" value={draft.codeEmail} onChange={(e) => setDraft({ ...draft, codeEmail: e.target.value })} />
             </div>
             <div className="sa-field">
               <label htmlFor="u-role">Role</label>

@@ -201,12 +201,16 @@ export default function Overview() {
                 <td>{health.lastChangeAt ? new Date(health.lastChangeAt).toLocaleString('en-IN') : 'None yet'}</td>
               </tr>
               <tr>
-                <td>Automated backups</td>
+                <td>Last backup</td>
                 {/* Reported honestly rather than shown as a comforting green
                     tick. If no backup service is wired up, saying so is the
                     only useful thing this row can do. */}
                 <td>
-                  <span className="sa-badge sa-badge-hidden">Not configured</span>{' '}
+                  {health.backup.lastBackupAt ? (
+                    new Date(health.backup.lastBackupAt).toLocaleString('en-IN')
+                  ) : (
+                    <span className="sa-badge sa-badge-hidden">None yet</span>
+                  )}{' '}
                   <span className="sa-stat-sub">{health.backup.note}</span>
                 </td>
               </tr>

@@ -2,8 +2,7 @@ import client from './client';
 import { downloadFile } from '../utils/download';
 
 export const authApi = {
-  login: (payload) => client.post('/auth/login', payload).then((r) => r.data),
-  register: (payload) => client.post('/auth/register', payload).then((r) => r.data),
+  login: (payload) => client.post('/auth/superadmin-login', payload).then((r) => r.data),
   me: () => client.get('/auth/me').then((r) => r.data),
 };
 
@@ -144,6 +143,10 @@ export const superadminApi = {
     downloadFile(`/superadmin/data/${moduleKey}/export`, {}, `${moduleKey}-export.csv`),
   audit: (params) => client.get('/superadmin/audit', { params }).then((r) => r.data),
   recentChanges: (limit = 10) => client.get('/superadmin/audit/recent', { params: { limit } }).then((r) => r.data),
+  security: () => client.get('/superadmin/security').then((r) => r.data),
+  permissions: () => client.get('/superadmin/permissions').then((r) => r.data),
+  updatePermissions: (role, denied) => client.put(`/superadmin/permissions/${role}`, { denied }).then((r) => r.data),
+  backup: () => downloadFile('/superadmin/backup', {}, `rsa-backup-${new Date().toISOString().slice(0, 10)}.json`),
   users: () => client.get('/superadmin/users').then((r) => r.data),
   createUser: (payload) => client.post('/superadmin/users', payload).then((r) => r.data),
   updateUser: (id, payload) => client.put(`/superadmin/users/${id}`, payload).then((r) => r.data),

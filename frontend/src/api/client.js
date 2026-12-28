@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const baseURL = import.meta.env.VITE_API_BASE_URL || '/api';
 
-const client = axios.create({ baseURL });
+const client = axios.create({ baseURL, timeout: 60000 });
 
 client.interceptors.request.use((config) => {
   const token = localStorage.getItem('rsa_token');

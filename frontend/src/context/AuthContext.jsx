@@ -27,8 +27,10 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const login = async (email, password) => {
-    const res = await authApi.login({ email, password });
+  const login = async (email, password, code) => {
+    const res = await authApi.login({ email, password, code: code || undefined });
+    // Password was right; the server has now emailed a code.
+    if (res.data.needCode) return { needCode: true };
     localStorage.setItem('rsa_token', res.data.token);
     localStorage.setItem('rsa_user', JSON.stringify(res.data.user));
     setUser(res.data.user);

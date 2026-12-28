@@ -8,6 +8,8 @@ import AllData from './AllData.jsx';
 import ModuleBuilder from './ModuleBuilder.jsx';
 import FieldManager from './FieldManager.jsx';
 import UsersRoles from './UsersRoles.jsx';
+import Permissions from './Permissions.jsx';
+import Security from './Security.jsx';
 import Automation from './Automation.jsx';
 import AuditLogView from './AuditLogView.jsx';
 import SuperadminPanel from '../SuperadminPanel.jsx';
@@ -41,12 +43,14 @@ const NAV = [
   { to: `${PORTAL_ROOT}/fields`, label: 'Field Manager', icon: '⇄' },
   { to: `${PORTAL_ROOT}/lists`, label: 'Lists & Particulars', icon: '☰' },
   { to: `${PORTAL_ROOT}/users`, label: 'Users & Roles', icon: '⚇' },
+  { to: `${PORTAL_ROOT}/permissions`, label: 'Permissions', icon: '☑' },
+  { to: `${PORTAL_ROOT}/security`, label: 'Security', icon: '⛨' },
   { to: `${PORTAL_ROOT}/automation`, label: 'Automation', icon: '⚙' },
   { to: `${PORTAL_ROOT}/audit`, label: 'Audit Log', icon: '◷' },
 ];
 
 export default function SuperadminPortal() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { refresh: refreshModules } = useModules();
   const [flashMessage, setFlashMessage] = useState('');
   const [health, setHealth] = useState(null);
@@ -90,6 +94,9 @@ export default function SuperadminPortal() {
                 Last change {new Date(health.lastChangeAt).toLocaleString('en-IN')}
               </span>
             )}
+            <button type="button" className="sa-btn sa-btn-sm" onClick={logout}>
+              Log out
+            </button>
           </div>
         </header>
 
@@ -121,6 +128,8 @@ export default function SuperadminPortal() {
               <Route path="fields/:moduleKey" element={<FieldManager />} />
               <Route path="lists" element={<SuperadminPanel embedded />} />
               <Route path="users" element={<UsersRoles />} />
+              <Route path="permissions" element={<Permissions />} />
+              <Route path="security" element={<Security />} />
               <Route path="automation" element={<Automation />} />
               <Route path="audit" element={<AuditLogView />} />
               <Route path="*" element={<Navigate to={PORTAL_ROOT} replace />} />

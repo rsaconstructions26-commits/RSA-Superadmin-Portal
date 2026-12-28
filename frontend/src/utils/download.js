@@ -8,7 +8,7 @@ import client from '../api/client';
  */
 export async function downloadFile(path, params, filename) {
   try {
-    const res = await client.get(path, { params, responseType: 'blob' });
+    const res = await client.get(path, { params, responseType: 'blob', timeout: 0 });
     const blob = new Blob([res.data]);
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');

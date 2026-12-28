@@ -6,7 +6,7 @@ It talks to the same live backend and the same database as the Admin portal —
 it is a second front door, not a second system. Extracted from the combined
 build where the portal lived at `/superadmin` inside the Admin app.
 
-- **Backend:** `https://rsa-construction-system.onrender.com/api` (unchanged)
+- **Backend:** `https://rsa-backend-2026.onrender.com/api` (unchanged)
 - **Admin frontend:** separate repo, separate deployment, untouched
 
 ---
