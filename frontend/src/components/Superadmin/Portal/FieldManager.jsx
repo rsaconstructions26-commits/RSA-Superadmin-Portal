@@ -10,7 +10,7 @@ const FIELD_TYPES = [
   { value: 'date', label: 'Date' },
   { value: 'select', label: 'Dropdown' },
   { value: 'boolean', label: 'Yes / No' },
-  { value: 'reference', label: 'Link to another module' },
+  { value: 'reference', label: 'Link to another tab' },
 ];
 
 const EFFECTS = [
@@ -66,11 +66,13 @@ export default function FieldManager() {
   const load = useCallback(async () => {
     try {
       const res = await moduleApi.listAll();
-      setModules(res.data);
-      setSelectedKey((current) => current || (res.data[0] ? res.data[0].key : ''));
+      // Dashboard and Reports have no records, so extra columns do nothing there.
+      const tabs = res.data.filter((m) => !['dashboard', 'reports'].includes(m.key));
+      setModules(tabs);
+      setSelectedKey((current) => current || (tabs[0] ? tabs[0].key : ''));
       setError('');
     } catch (err) {
-      setError(err?.response?.data?.message || 'Could not load modules');
+      setError(err?.response?.data?.message || 'Could not load the tabs');
     }
   }, []);
 
@@ -247,18 +249,14 @@ export default function FieldManager() {
 
   return (
     <div>
-      <h2 className="sa-section-title">Field Manager</h2>
-      <p className="sa-section-lede">
-        Add columns to any module, choose where they show up, and drag them into the order you want them to appear
-        left to right. Changes are live the moment you save - the forms, tables and exports read this list every
-        time they load, so nothing needs rebuilding or redeploying.
-      </p>
+      <h2 className="sa-section-title">Columns</h2>
+      <p className="sa-section-lede">Add extra columns to a tab, and drag them into the order you want.</p>
 
       {error && <div className="sa-alert sa-alert-error">{error}</div>}
 
       <div className="sa-card">
         <div className="sa-field" style={{ maxWidth: 340 }}>
-          <label htmlFor="fm-module">Module</label>
+          <label htmlFor="fm-module">Tab</label>
           <select id="fm-module" value={selectedKey} onChange={(e) => selectModule(e.target.value)}>
             {modules.map((m) => (
               <option key={m.key} value={m.key}>
@@ -282,7 +280,7 @@ export default function FieldManager() {
               <p className="sa-hint">
                 No extra columns yet.
                 {selected.isSystem
-                  ? " This module's built-in columns stay where they are - anything you add here appears alongside them."
+                  ? " This tab's built-in columns stay where they are - anything you add here appears alongside them."
                   : ' Add the first one below.'}
               </p>
             ) : (
@@ -315,7 +313,7 @@ export default function FieldManager() {
                         {field.required ? ' *' : ''}
                       </div>
                       <div className="sa-field-meta">
-                        <span className="sa-field-key">{field.key}</span> &middot; {field.type}
+                        {field.type}
                         {field.effect !== 'none' ? ` · ${field.effect}s from total` : ''} &middot;{' '}
                         {[
                           field.showInTable ? 'table' : null,
@@ -353,7 +351,7 @@ export default function FieldManager() {
                       <div className="sa-field-main">
                         <div className="sa-field-name">{field.label}</div>
                         <div className="sa-field-meta">
-                          <span className="sa-field-key">{field.key}</span> &middot; {field.type}
+                          {field.type}
                         </div>
                       </div>
                       <div className="sa-btn-row">
@@ -385,7 +383,7 @@ export default function FieldManager() {
                 These are the per-line columns on the Delivery Note items table (one value per row of the note, like
                 Discount). They are kept separate from the columns above, which hold one value for the note as a
                 whole, because the printed pad and the amount calculation read this list directly. Drag to change
-                the left-to-right order; add and edit them on the Lists &amp; Particulars screen.
+                the left-to-right order; add and edit them on the Lists page.
               </p>
               <div className="sa-field-list">
                 {itemColumns.map((col, index) => (
@@ -413,7 +411,7 @@ export default function FieldManager() {
                     <div className="sa-field-main">
                       <div className="sa-field-name">{col.label}</div>
                       <div className="sa-field-meta">
-                        <span className="sa-field-key">{col.key}</span> &middot; {col.type} &middot; {col.effect}
+                        {col.type} &middot; {col.effect}
                       </div>
                     </div>
                   </div>
@@ -483,7 +481,7 @@ export default function FieldManager() {
                       value={draft.referenceModule}
                       onChange={(e) => setDraft({ ...draft, referenceModule: e.target.value })}
                     >
-                      <option value="">-- Select a module --</option>
+                      <option value="">Choose a tab</option>
                       {modules
                         .filter((m) => !m.isSystem)
                         .map((m) => (

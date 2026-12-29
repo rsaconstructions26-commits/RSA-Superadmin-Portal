@@ -85,7 +85,7 @@ export default function ModuleBuilder() {
   const handleCreate = async (e) => {
     e.preventDefault();
     if (!label.trim()) {
-      setError('Give the module a name');
+      setError('Give the tab a name');
       return;
     }
     if (fields.length === 0) {
@@ -113,7 +113,7 @@ export default function ModuleBuilder() {
       setFields([]);
       navigate(`/m/${res.data.key}`);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Could not create the module');
+      setError(err?.response?.data?.message || 'Could not create the tab');
     } finally {
       setBusy(false);
     }
@@ -156,7 +156,7 @@ export default function ModuleBuilder() {
       loadExisting();
       flash(`${mod.label} is now ${mod.isActive ? 'hidden' : 'visible'}`);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Could not update the module');
+      setError(err?.response?.data?.message || 'Could not update the tab');
     }
   };
 
@@ -173,18 +173,14 @@ export default function ModuleBuilder() {
       loadExisting();
       flash(`"${mod.label}" hidden`);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Could not delete the module');
+      setError(err?.response?.data?.message || 'Could not delete the tab');
     }
   };
 
   return (
     <div>
-      <h2 className="sa-section-title">Module Builder</h2>
-      <p className="sa-section-lede">
-        Create a whole new tab - "Equipment Rentals", "Site Visits", anything you need to keep a list of. Name it,
-        decide what to record, and save. It appears in the sidebar for every user straight away, with a working
-        table and entry form built from the columns you chose.
-      </p>
+      <h2 className="sa-section-title">Tabs</h2>
+      <p className="sa-section-lede">Add a new tab for something you want to keep a list of, such as equipment rentals. It appears in the portals when you save.</p>
 
       {error && <div className="sa-alert sa-alert-error">{error}</div>}
 

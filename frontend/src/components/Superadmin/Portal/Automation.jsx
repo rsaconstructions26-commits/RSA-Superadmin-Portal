@@ -54,19 +54,16 @@ export default function Automation() {
 
   return (
     <div>
-      <h2 className="sa-section-title">Automation &amp; Assistant</h2>
-      <p className="sa-section-lede">
-        Rules that watch your data for you, and an assistant that can carry out portal tasks on your instruction.
-        Neither of these writes new program code - they work with the settings and data that already exist.
-      </p>
+      <h2 className="sa-section-title">Reminders</h2>
+      <p className="sa-section-lede">Switch on a reminder and it shows on your Home page when something needs attention.</p>
 
       {error && <div className="sa-alert sa-alert-error">{error}</div>}
 
       <div className="sa-card">
         <div className="sa-card-header">
-          <h2>Rules</h2>
+          <h2>Reminders</h2>
           <button type="button" className="sa-btn sa-btn-sm" onClick={load}>
-            Re-check now
+            Check again
           </button>
         </div>
         {loading ? (
@@ -121,11 +118,6 @@ export default function Automation() {
             );
           })
         )}
-        <p className="sa-hint" style={{ marginTop: 14, marginBottom: 0 }}>
-          These rules are checked against your live data whenever the Overview screen loads - there is no delay and
-          nothing to schedule. A genuinely new <em>kind</em> of rule (a calculation nobody has thought of yet) is one
-          of the few things that still needs a developer.
-        </p>
       </div>
 
       <AssistantConsole />

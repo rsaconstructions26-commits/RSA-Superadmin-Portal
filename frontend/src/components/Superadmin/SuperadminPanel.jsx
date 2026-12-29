@@ -19,10 +19,10 @@ import { useLanguage } from '../../context/LanguageContext.jsx';
  * not a one-off screen.
  */
 const SUPERADMIN_SECTIONS = [
-  { key: 'particulars', label: 'Delivery Note Particulars' },
-  { key: 'columns', label: 'Item Columns (Discount, etc.)' },
-  { key: 'materials', label: 'Material Categories & Units' },
-  { key: 'sites', label: 'Labour Sites' },
+  { key: 'particulars', label: 'Delivery note items' },
+  { key: 'columns', label: 'Delivery note columns' },
+  { key: 'materials', label: 'Material types and units' },
+  { key: 'sites', label: 'Labour sites' },
 ];
 
 /**
@@ -63,11 +63,9 @@ export default function SuperadminPanel({ embedded = false }) {
       )}
       {embedded && (
         <>
-          <h2 className="sa-section-title">Lists &amp; Particulars</h2>
+          <h2 className="sa-section-title">Lists</h2>
           <p className="sa-section-lede">
-            The value lists that feed the built-in forms: the pre-printed Delivery Note particulars, the extra
-            columns on the Delivery Note items table, and the Category/Unit/Site suggestion lists. Everything
-            here saves straight to the database and shows up for Admin, Manager and Staff on their next load.
+            The choices your team picks from in forms, such as delivery note items, material types and labour sites.
           </p>
         </>
       )}
@@ -210,12 +208,9 @@ function ParticularsManager({ particulars, onChange }) {
 
   return (
     <div className="panel">
-      <h2>Delivery Note Particulars</h2>
+      <h2>Delivery note items</h2>
       <p className="amount-display" style={{ marginTop: 0 }}>
-        This is the pre-printed row list on the Delivery Note (No. / Particulars). Changes here appear
-        immediately on the Create Delivery Note form and the printed note - no code deploy needed.
-        Fill in both "Label (Tamil)" and "Label (English)" so the row's name switches correctly with
-        the language toggle; if English is left blank, the Tamil text is shown for both languages.
+        The rows printed on every delivery note. Fill in both Tamil and English so the name follows the language button.
       </p>
       {localError && <div className="alert alert-error">{localError}</div>}
 
@@ -417,7 +412,7 @@ function ColumnsManager({ columns, onChange }) {
 
   return (
     <div className="panel">
-      <h2>Item Columns</h2>
+      <h2>Delivery note columns</h2>
       <p className="amount-display" style={{ marginTop: 0 }}>
         Add extra columns to the Delivery Note items table - a Discount, a Discount %, a surcharge,
         or a plain text note per row. These appear on the Create Delivery Note form and the printed

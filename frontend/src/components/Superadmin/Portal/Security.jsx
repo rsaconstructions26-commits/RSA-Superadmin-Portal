@@ -35,7 +35,7 @@ export default function Security() {
   return (
     <div>
       <h2 className="sa-section-title">Security</h2>
-      <p className="sa-section-lede">What needs fixing, a full copy of your data, and who has been signing in.</p>
+      <p className="sa-section-lede">What needs fixing, a copy of all your data, and who has been signing in.</p>
       {error && <div className="sa-alert sa-alert-error">{error}</div>}
       {!data && !error && <div className="sa-hint">Checking...</div>}
       {data && (
@@ -53,7 +53,8 @@ export default function Security() {
                       <td>
                         <strong>{c.label}</strong>
                       </td>
-                      <td>{c.detail}</td>
+                      {/* The server's text uses the old screen name. */}
+                      <td>{c.detail.replace('Users & Roles', 'People')}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -93,7 +93,7 @@ export default function AssistantConsole() {
     <div className="sa-card">
       <div className="sa-card-header">
         <h2>Assistant</h2>
-        <span className="sa-stat-sub">Actions are logged in the Audit Log</span>
+        <span className="sa-stat-sub">Actions are logged in the History</span>
       </div>
       <p className="sa-hint">
         This assistant can make the same changes you can make on the other screens here - it uses the exact same
@@ -119,7 +119,7 @@ export default function AssistantConsole() {
                 maxWidth: '82%',
                 padding: '8px 12px',
                 borderRadius: 10,
-                fontSize: 12.5,
+                fontSize: 14,
                 lineHeight: 1.55,
                 background: m.role === 'user' ? 'var(--sa-accent-soft)' : 'var(--sa-surface-3)',
                 border: `1px solid ${m.role === 'user' ? 'rgba(230,57,70,0.3)' : 'var(--sa-border)'}`,

@@ -77,6 +77,13 @@ export default function UsersRoles() {
     }
   };
 
+  const [openId, setOpenId] = useState(null);
+  const toggleOpen = (id) => {
+    setOpenId(openId === id ? null : id);
+    setResetting(null);
+    setNewPassword('');
+  };
+
   const toggleActive = (u) => {
     const suspend = u.active !== false;
     if (suspend && !window.confirm(`Suspend ${u.name}? They are signed out at once and cannot sign in until you reactivate them.`)) return;
@@ -104,54 +111,87 @@ export default function UsersRoles() {
 
   return (
     <div>
-      <h2 className="sa-section-title">Users &amp; Roles</h2>
-      <p className="sa-section-lede">
-        Who can sign in, and what they can do. "Superadmin" is separate from the ordinary roles - it is what grants
-        access to this portal, and only a superadmin can give it to someone else.
-      </p>
+      <h2 className="sa-section-title">Accounts</h2>
+      <p className="sa-section-lede">Who can sign in and what they are. Open Manage for passwords, login codes and access.</p>
 
       {error && <div className="sa-alert sa-alert-error">{error}</div>}
 
       <div className="sa-card">
-        <h2>Accounts</h2>
-        <div className="sa-table-wrap">
-          <table className="sa-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Portal access</th>
-                <th>Last sign-in</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((u) => (
-                <tr key={u.id}>
-                  <td>
+        {users.map((u) => {
+          const isMe = u.id === currentUser?.id;
+          const isOpen = openId === u.id;
+          return (
+            <div className="sa-person" key={u.id}>
+              <div className="sa-person-row">
+                <div>
+                  <div className="sa-person-name">
                     {u.name}
-                    {u.active === false && <span className="sa-badge sa-badge-hidden"> Suspended</span>}
-                    {u.id === currentUser?.id && <span className="sa-stat-sub"> (you)</span>}
-                  </td>
-                  <td>
-                    {u.email}
-                    <div className="sa-stat-sub">{u.codeEmail ? `Codes go to ${u.codeEmail}` : 'No code email set'}</div>
-                  </td>
-                  <td>
-                    <select
-                      value={u.role}
-                      onChange={(e) => updateUser(u.id, { role: e.target.value }, `${u.name} is now ${e.target.value}`)}
-                      style={{ width: 120 }}
-                    >
-                      {ROLES.map((r) => (
-                        <option key={r.value} value={r.value}>
-                          {r.label}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td>
+                    {isMe && <span className="sa-badge">You</span>}
+                    {u.isSuperAdmin && <span className="sa-badge sa-badge-system">Owner</span>}
+                    {u.active === false && <span className="sa-badge sa-badge-super">Suspended</span>}
+                  </div>
+                  <div className="sa-stat-sub">
+                    {u.email} &middot; {u.lastLoginAt ? `Last signed in ${new Date(u.lastLoginAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}` : 'Not signed in yet'}
+                  </div>
+                </div>
+                <select
+                  aria-label={`Role of ${u.name}`}
+                  value={u.role}
+                  onChange={(e) => updateUser(u.id, { role: e.target.value }, `${u.name} is now ${e.target.value}`)}
+                >
+                  {ROLES.map((r) => (
+                    <option key={r.value} value={r.value}>
+                      {r.label}
+                    </option>
+                  ))}
+                </select>
+                <button type="button" className="sa-btn" aria-expanded={isOpen} onClick={() => toggleOpen(u.id)}>
+                  {isOpen ? 'Close' : 'Manage'}
+                </button>
+              </div>
+
+              {isOpen && (
+                <div className="sa-person-more">
+                  <div className="sa-setting">
+                    <div>
+                      Password
+                      <small>{u.role === 'manager' ? 'Not used once managers sign in with email codes.' : 'At least 8 characters.'}</small>
+                    </div>
+                    {resetting === u.id ? (
+                      <div className="sa-btn-row">
+                        <input
+                          type="password"
+                          autoComplete="new-password"
+                          aria-label={`New password for ${u.name}`}
+                          placeholder="New password"
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          style={{ width: 190 }}
+                        />
+                        <button type="button" className="sa-btn sa-btn-primary" onClick={() => submitReset(u)}>
+                          Save
+                        </button>
+                      </div>
+                    ) : (
+                      <button type="button" className="sa-btn sa-btn-sm" onClick={() => setResetting(u.id)}>
+                        Reset password
+                      </button>
+                    )}
+                  </div>
+                  <div className="sa-setting">
+                    <div>
+                      Login code email
+                      <small>{u.codeEmail || (u.isSuperAdmin ? 'Not set. Add one to require a code here too.' : 'Same as the login email')}</small>
+                    </div>
+                    <button type="button" className="sa-btn sa-btn-sm" onClick={() => changeCodeEmail(u)}>
+                      Change
+                    </button>
+                  </div>
+                  <div className="sa-setting">
+                    <div>
+                      Owner access
+                      <small>Can open this portal and change everything.</small>
+                    </div>
                     <label className="sa-checkline">
                       <input
                         type="checkbox"
@@ -160,78 +200,48 @@ export default function UsersRoles() {
                           updateUser(
                             u.id,
                             { isSuperAdmin: e.target.checked },
-                            `${e.target.checked ? 'Granted' : 'Revoked'} superadmin for ${u.name}`
+                            `${e.target.checked ? 'Gave' : 'Removed'} owner access for ${u.name}`
                           )
                         }
                       />
-                      {u.isSuperAdmin ? <span className="sa-badge sa-badge-super">Superadmin</span> : 'No'}
+                      Allowed
                     </label>
-                  </td>
-                  <td>{u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString('en-IN') : 'Not yet'}</td>
-                  <td>
-                    {resetting === u.id ? (
+                  </div>
+                  <div className="sa-setting">
+                    <div>
+                      Signed-in devices
+                      <small>Use this if a phone is lost.</small>
+                    </div>
+                    <button
+                      type="button"
+                      className="sa-btn sa-btn-sm"
+                      onClick={() => updateUser(u.id, { signOut: true }, `${u.name} is signed out on every device`)}
+                    >
+                      Sign out everywhere
+                    </button>
+                  </div>
+                  {!isMe && (
+                    <div className="sa-setting">
+                      <div>
+                        {u.active === false ? 'This account is suspended' : 'Remove access'}
+                        <small>Suspending can be undone. Deleting cannot.</small>
+                      </div>
                       <div className="sa-btn-row">
-                        <input
-                          type="password"
-                          placeholder="New password"
-                          value={newPassword}
-                          onChange={(e) => setNewPassword(e.target.value)}
-                          style={{ width: 150 }}
-                        />
-                        <button type="button" className="sa-btn sa-btn-sm sa-btn-primary" onClick={() => submitReset(u)}>
-                          Set
+                        <button type="button" className="sa-btn sa-btn-sm" onClick={() => toggleActive(u)}>
+                          {u.active === false ? 'Reactivate' : 'Suspend'}
                         </button>
-                        <button
-                          type="button"
-                          className="sa-btn sa-btn-sm"
-                          onClick={() => {
-                            setResetting(null);
-                            setNewPassword('');
-                          }}
-                        >
-                          Cancel
+                        <button type="button" className="sa-btn sa-btn-sm sa-btn-danger" onClick={() => removeUser(u)}>
+                          Delete
                         </button>
                       </div>
-                    ) : (
-                      <div className="sa-btn-row">
-                        <button type="button" className="sa-btn sa-btn-sm" onClick={() => setResetting(u.id)}>
-                          Reset password
-                        </button>
-                        <button type="button" className="sa-btn sa-btn-sm" onClick={() => changeCodeEmail(u)}>
-                          Code email
-                        </button>
-                        <button
-                          type="button"
-                          className="sa-btn sa-btn-sm"
-                          onClick={() => updateUser(u.id, { signOut: true }, `${u.name} is signed out on every device`)}
-                        >
-                          Sign out everywhere
-                        </button>
-                        {u.id !== currentUser?.id && (
-                          <button type="button" className="sa-btn sa-btn-sm" onClick={() => toggleActive(u)}>
-                            {u.active === false ? 'Reactivate' : 'Suspend'}
-                          </button>
-                        )}
-                        {u.id !== currentUser?.id && (
-                          <button type="button" className="sa-btn sa-btn-sm sa-btn-danger" onClick={() => removeUser(u)}>
-                            Delete
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {users.length === 0 && (
-                <tr>
-                  <td className="sa-empty" colSpan={6}>
-                    No accounts found.
-                  </td>
-                </tr>
+                    </div>
+                  )}
+                </div>
               )}
-            </tbody>
-          </table>
-        </div>
+            </div>
+          );
+        })}
+        {users.length === 0 && !error && <p className="sa-hint">Loading accounts...</p>}
       </div>
 
       <div className="sa-card">
@@ -286,7 +296,7 @@ export default function UsersRoles() {
                 checked={draft.isSuperAdmin}
                 onChange={(e) => setDraft({ ...draft, isSuperAdmin: e.target.checked })}
               />
-              Give this person superadmin access to this portal
+              Give this person owner access to this portal
             </label>
             <button type="submit" className="sa-btn sa-btn-primary" disabled={busy}>
               {busy ? 'Creating...' : 'Create account'}

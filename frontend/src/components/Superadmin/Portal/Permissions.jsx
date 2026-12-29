@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { superadminApi } from '../../../api';
 import { usePortal } from './SuperadminPortal.jsx';
 
-const ACTION_LABEL = { view: 'See', edit: 'Add / edit', delete: 'Delete' };
+const ACTION_LABEL = { view: 'View', edit: 'Add / edit', delete: 'Delete' };
 
 /** What manager and staff accounts may do. The server enforces it on every request. */
 export default function Permissions() {
@@ -45,10 +45,7 @@ export default function Permissions() {
   return (
     <div>
       <h2 className="sa-section-title">Permissions</h2>
-      <p className="sa-section-lede">
-        Untick what each role should not do. Changes apply at once, in the portals and in the apps. Admin accounts are not
-        limited.
-      </p>
+      <p className="sa-section-lede">Untick anything a role should not do. It applies straight away. Admin accounts are not limited.</p>
       {error && <div className="sa-alert sa-alert-error">{error}</div>}
       {!data && !error && <div className="sa-hint">Loading...</div>}
       {data &&
@@ -68,7 +65,7 @@ export default function Permissions() {
                     <tr>
                       <th>Area</th>
                       {data.actions.map((a) => (
-                        <th key={a}>{ACTION_LABEL[a]}</th>
+                        <th key={a} className="mid">{ACTION_LABEL[a]}</th>
                       ))}
                     </tr>
                   </thead>
@@ -81,7 +78,7 @@ export default function Permissions() {
                           {data.actions.map((action) => {
                             const rule = `${area.key}:${action}`;
                             return (
-                              <td key={action}>
+                              <td key={action} className="mid">
                                 <label className="sa-checkline">
                                   <input
                                     type="checkbox"

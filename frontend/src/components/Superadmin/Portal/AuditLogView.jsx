@@ -43,12 +43,8 @@ export default function AuditLogView() {
 
   return (
     <div>
-      <h2 className="sa-section-title">Audit Log</h2>
-      <p className="sa-section-lede">
-        Every change made in this portal, who made it, and when. Actions taken by the chat assistant appear here
-        too, tagged so you can tell them apart. This log is written by the server and cannot be edited from the
-        app - that is what makes it worth trusting.
-      </p>
+      <h2 className="sa-section-title">History</h2>
+      <p className="sa-section-lede">Every change made in this portal, who made it and when. Entries cannot be edited.</p>
 
       {error && <div className="sa-alert sa-alert-error">{error}</div>}
 
@@ -59,7 +55,7 @@ export default function AuditLogView() {
             <input
               id="audit-search"
               type="search"
-              placeholder="Search descriptions, modules, people..."
+              placeholder="Search by person or change"
               value={filters.search}
               onChange={(e) => setFilter('search', e.target.value)}
             />

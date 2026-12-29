@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { moduleApi, recordApi, superadminApi } from '../../../api';
 import { usePortal } from './SuperadminPortal.jsx';
 
@@ -49,7 +49,7 @@ export default function AllData() {
         setModules(res.data);
         setSelectedKey((cur) => cur || (res.data[0] ? res.data[0].key : ''));
       })
-      .catch((err) => setError(err?.response?.data?.message || 'Could not load modules'));
+      .catch((err) => setError(err?.response?.data?.message || 'Could not load the lists'));
   }, []);
 
   useEffect(() => {
@@ -138,18 +138,15 @@ export default function AllData() {
 
   return (
     <div>
-      <h2 className="sa-section-title">All Data</h2>
-      <p className="sa-section-lede">
-        Every record in the system, module by module. This is the same data the Admin portal shows - one database,
-        no copies, no syncing.
-      </p>
+      <h2 className="sa-section-title">Records</h2>
+      <p className="sa-section-lede">Everything your team has entered. Choose a list, search it, or download it for Excel.</p>
 
       {error && <div className="sa-alert sa-alert-error">{error}</div>}
 
       <div className="sa-card">
         <div className="sa-card-header">
           <div className="sa-field" style={{ maxWidth: 340 }}>
-            <label htmlFor="ad-module">Module</label>
+            <label htmlFor="ad-module">List</label>
             <select id="ad-module" value={selectedKey} onChange={(e) => selectModule(e.target.value)}>
               {modules.map((m) => (
                 <option key={m.key} value={m.key}>
@@ -170,7 +167,7 @@ export default function AllData() {
               style={{ width: 200 }}
             />
             <button type="button" className="sa-btn" onClick={exportCsv}>
-              Export CSV
+              Download for Excel
             </button>
             {view && !view.module.isSystem && selectedRows.length > 0 && (
               <button type="button" className="sa-btn sa-btn-danger" onClick={bulkDelete}>
@@ -184,19 +181,15 @@ export default function AllData() {
 
         {view && view.module.isSystem && view.columns.length > 0 && (
           <div className="sa-alert sa-alert-info">
-            The built-in columns on {view.module.label} are shown read-only here. Edit them on the{' '}
-            <Link to={view.module.editRoute} style={{ color: 'inherit', fontWeight: 700 }}>
-              {view.module.label}
-            </Link>{' '}
-            screen, where the stock, numbering and balance calculations run.
-            {extraColumns.length > 0 && ' The columns you added are editable in this table.'}
+            To change these records, use {view.module.label} in the Admin portal.
+            {extraColumns.length > 0 && ' Columns you added yourself can be edited here.'}
           </div>
         )}
 
         {loading ? (
           <p className="sa-hint">Loading...</p>
         ) : !view || view.columns.length === 0 ? (
-          <p className="sa-hint">{view?.note || 'Nothing to show for this module.'}</p>
+          <p className="sa-hint">{view?.note || 'This page has no records of its own.'}</p>
         ) : (
           <>
             <div className="sa-table-wrap">
@@ -205,7 +198,7 @@ export default function AllData() {
                   <tr>
                     {!view.module.isSystem && <th style={{ width: 30 }} />}
                     {view.columns.map((c) => (
-                      <th key={c.key} className={c.isCore ? '' : 'sa-col-extra'}>
+                      <th key={c.key} className={`${c.isCore ? '' : 'sa-col-extra'}${c.type === 'number' || c.type === 'percent' ? ' num' : ''}`}>
                         {c.label}
                         {!c.isCore && ' ＋'}
                       </th>

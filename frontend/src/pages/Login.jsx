@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
-import { IconBrandMark } from '../components/common/icons.jsx';
+import logo from '../rsa-logo.jpg';
 
 export default function Login() {
   const { login, logout } = useAuth();
@@ -54,9 +54,9 @@ export default function Login() {
             <option value="ta">தமிழ்</option>
           </select>
         </div>
-        <IconBrandMark className="login-brand-mark" />
+        <img className="login-logo" src={logo} alt="" />
         <h1>{t('login.title')}</h1>
-        <p className="login-sub">{t('login.subtitle')}</p>
+        <p className="login-sub">{language === 'ta' ? 'உரிமையாளர் உள்நுழைவு' : 'Owner sign-in'}</p>
         {error && <div className="alert alert-error">{error}</div>}
         <label htmlFor="sa-email">{t('login.email')}</label>
         <input id="sa-email" type="email" autoComplete="username" value={email} readOnly={needCode} onChange={(e) => setEmail(e.target.value)} required />
